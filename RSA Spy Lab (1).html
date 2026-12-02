@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>RSA Spy Lab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#05090a;--pn:#0b1416;--ln:#17343a;--tx:#c8f5e4;--dm:#6f9a8c;--ac:#2cff9a;--wr:#ff4d6d;--bl:#4dd2ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(44,255,154,.025) 3px 4px)}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{margin:0;font-size:26px;letter-spacing:4px;color:var(--ac);text-shadow:0 0 12px var(--ac)}
+h1 small{display:block;font-size:12px;letter-spacing:1px;color:var(--dm);text-shadow:none;font-weight:400}
+h2{margin:0 0 10px;font-size:13px;letter-spacing:2px;color:var(--bl)}
+section{background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:14px;margin-top:14px}
+input,textarea,select,button{font:inherit;color:var(--tx);background:#071012;border:1px solid var(--ln);border-radius:4px;padding:6px 9px}
+input{width:130px}
+textarea{width:100%;resize:vertical}
+button{cursor:pointer;color:var(--ac);border-color:var(--ac)}
+button:hover{background:rgba(44,255,154,.12)}
+button.sec{color:var(--bl);border-color:var(--bl)}
+button.dng{color:var(--wr);border-color:var(--wr)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+#log{height:210px;overflow:auto;background:#030708;border:1px solid var(--ln);border-radius:4px;padding:8px}
+.ln{white-space:pre-wrap;animation:in .25s}
+.ok{color:var(--ac)}.bad{color:var(--wr)}.dm{color:var(--dm)}.hd{color:var(--bl);margin-top:4px}.key{color:#ffd166;font-weight:700}
+@keyframes in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.wrap{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;min-width:220px}
+th,td{border:1px solid var(--ln);padding:2px 10px;text-align:right}
+th{color:var(--bl)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.box{border:1px solid var(--ln);border-radius:4px;padding:10px;min-height:120px;background:#030708}
+.box h3{margin:0 0 6px;font-size:12px;letter-spacing:2px}
+.out{word-break:break-all;white-space:pre-wrap}
+.pulse{animation:pl .9s}
+@keyframes pl{0%{box-shadow:0 0 0 0 var(--wr)}100%{box-shadow:0 0 0 18px transparent}}
+#mic.rec{background:var(--wr);color:#000;animation:pl 1s infinite}
+#keys{color:#ffd166}
+.sm{color:var(--dm);font-size:12px}
+:root{--bg:#07060f;--pn:rgba(255,255,255,.045);--ln:rgba(255,255,255,.12);--tx:#ece9ff;--dm:#9a95c4;--ac:#5cffc8;--bl:#7db4ff;--wr:#ff5c93;--vi:#a77bff}
+body{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:radial-gradient(1200px 700px at 15% -10%,#2a1457 0,transparent 60%),radial-gradient(900px 600px at 100% 10%,#0b3a4a 0,transparent 55%),#07060f;background-attachment:fixed}
+#rain{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.2;pointer-events:none}
+main{position:relative;z-index:1;padding-top:28px}
+h1{font-family:"Space Grotesk",system-ui,sans-serif;font-size:clamp(36px,8vw,68px);letter-spacing:-1px;line-height:1;background:linear-gradient(90deg,var(--ac),var(--bl),var(--vi),var(--wr),var(--ac));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:sh 8s linear infinite}
+@keyframes sh{to{background-position:200% center}}
+h1 small{margin-top:12px;font-family:"JetBrains Mono",monospace;letter-spacing:.5px;font-size:13px;color:var(--dm)}
+section{background:var(--pn);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--ln);border-radius:20px;padding:22px;margin-top:22px;box-shadow:0 12px 44px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.09)}
+h2{display:inline-block;padding:5px 14px;margin-bottom:14px;border-radius:99px;background:linear-gradient(90deg,rgba(167,123,255,.3),rgba(92,255,200,.2));color:var(--tx);font-family:"Space Grotesk",system-ui,sans-serif;font-size:13px;letter-spacing:1.5px}
+input,textarea,select{background:rgba(0,0,0,.35);border:1px solid var(--ln);border-radius:12px;color:var(--tx);padding:8px 12px}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--vi);box-shadow:0 0 0 3px rgba(167,123,255,.28)}
+button{border:0;border-radius:99px;padding:9px 18px;font-weight:600;color:#06121a;background:linear-gradient(90deg,var(--ac),var(--bl));box-shadow:0 4px 20px rgba(92,255,200,.25);transition:transform .2s,filter .2s}
+button:hover{transform:translateY(-2px);filter:brightness(1.12);background:linear-gradient(90deg,var(--ac),var(--bl))}
+button.sec{background:rgba(125,180,255,.12);color:var(--bl);border:1px solid rgba(125,180,255,.4);box-shadow:none}
+button.dng{background:linear-gradient(90deg,var(--wr),#ff9a5c);color:#1a0610;box-shadow:0 4px 20px rgba(255,92,147,.3)}
+#log{background:rgba(0,0,0,.4);border:1px solid var(--ln);border-radius:14px;padding:10px}
+.ln{border-left:2px solid transparent;padding-left:10px;margin:2px 0}
+.ln.ok{border-color:var(--ac)}.ln.bad{border-color:var(--wr)}.ln.hd{border-color:var(--bl)}.ln.key{border-color:#ffd166;background:linear-gradient(90deg,rgba(255,209,102,.16),transparent)}
+#keys:not(:empty){display:inline-block;padding:7px 16px;margin-bottom:12px;border-radius:99px;background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.4);color:#ffd166}
+table{border-radius:10px}th,td{border-color:var(--ln)}th{background:rgba(125,180,255,.12)}
+.box{background:rgba(0,0,0,.3);border:1px solid var(--ln);border-top:3px solid var(--ac);border-radius:16px;padding:14px}
+.grid .box:nth-child(2){border-top-color:var(--wr)}.grid .box:nth-child(3){border-top-color:var(--bl)}
+#wire{color:var(--wr);text-shadow:0 0 12px rgba(255,92,147,.55)}
+#bob{color:var(--ac);text-shadow:0 0 14px rgba(92,255,200,.5);font-size:22px!important;letter-spacing:3px}
+#stage{position:relative;height:240px;border-radius:18px;overflow:hidden;background:linear-gradient(#1b1240 0,#2a1457 58%,#10343f 58%,#0a2229 100%);border:1px solid var(--ln)}
+#stage::before{content:"\1F319";position:absolute;top:10px;right:44%;font-size:28px;animation:bob 6s ease-in-out infinite}
+#stage::after{content:"\2601\FE0F";position:absolute;top:22px;left:-50px;font-size:34px;opacity:.7;animation:dr 24s linear infinite}
+@keyframes dr{to{left:105%}}
+@keyframes bob{50%{translate:0 -8px}}
+.ch{position:absolute;bottom:16px;font-size:64px;line-height:1;cursor:pointer;user-select:none;animation:bob 3s ease-in-out infinite;transition:scale .3s}
+.ch:hover{scale:1.15}
+#A{left:4%}#E{left:46%;animation-delay:.7s}#Bo{right:4%;animation-delay:1.3s}
+.bub{position:absolute;bottom:100%;left:50%;transform:translateX(-50%) scale(.6);transform-origin:bottom;width:max-content;max-width:230px;margin-bottom:6px;font:600 12px/1.35 "JetBrains Mono",monospace;padding:8px 11px;border-radius:14px;background:#fff;color:#1a1033;opacity:0;pointer-events:none;transition:.3s;word-break:break-word}
+.bub.on{opacity:1;transform:translateX(-50%) scale(1)}
+#A .bub,#Bo .bub{left:0;transform:scale(.6);transform-origin:bottom left}
+#Bo .bub{left:auto;right:0;transform-origin:bottom right}
+#A .bub.on,#Bo .bub.on{transform:scale(1)}
+#env{position:absolute;bottom:96px;left:16%;font-size:36px;z-index:3;transition:left 1.6s cubic-bezier(.5,0,.2,1);filter:drop-shadow(0 0 8px var(--ac))}
+.cf{position:absolute;bottom:90px;font-size:22px;animation:cf 1.6s ease-out forwards}
+@keyframes cf{to{transform:translate(var(--dx),-170px) rotate(300deg);opacity:0}}
+#nar{min-height:48px;margin:14px 0;padding:10px 14px;border-radius:14px;background:rgba(167,123,255,.12);border:1px solid rgba(167,123,255,.3)}
+#dots{display:flex;gap:8px;margin-left:8px}#dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.15);cursor:pointer;transition:.3s}#dots i.on{background:var(--ac);box-shadow:0 0 10px var(--ac)}
+@media(prefers-reduced-motion:reduce){h1,.ln,.pulse,.ch,#stage::before,#stage::after{animation:none}}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap"></head>
+<body><canvas id="rain"></canvas><main>
+<h1>RSA SPY LAB<small>// watch keys get forged, messages travel, and Eve fail to break them</small></h1>
+
+<section>
+<h2>00 // STORY MODE: THE SECRET OF ALICE &amp; BOB</h2>
+<div id="stage">
+<div class="ch" id="A"><span class="f">👩‍💻</span><div class="bub"></div></div>
+<div class="ch" id="E"><span class="f">🕵️</span><div class="bub"></div></div>
+<div class="ch" id="Bo"><span class="f">👨‍💻</span><div class="bub"></div></div>
+<div id="env">✉️</div>
+</div>
+<div id="nar"></div>
+<div class="row"><button class="sec" id="bk">&#9664; BACK</button><button id="nx">NEXT &#9654;</button><button class="sec" id="ap">AUTO PLAY</button><span id="dots"></span></div>
+<p class="sm">Tip: click the characters, click Eve to launch her attack, or change the message in the secure channel below and replay to watch your own words travel.</p>
+</section>
+
+<section>
+<h2>01 // KEY FORGE</h2>
+<div class="row">
+p <input id="p" value="43"> q <input id="q" value="59"> e <input id="e" value="13">
+<button id="go">FORGE KEYS</button>
+<select id="sp"><option value="800">slow</option><option value="400" selected>normal</option><option value="0">instant</option></select>
+</div>
+<div class="row sm">presets:
+<button class="sec" data-pr="43,59,13">tiny</button>
+<button class="sec" data-pr="999983,1000003,17">medium</button>
+<button class="sec" data-pr="1000000007,998244353,65537">huge</button>
+</div>
+<div id="keys"></div>
+<div id="log"></div>
+<div class="wrap"><table id="tbl"></table></div>
+</section>
+
+<section>
+<h2>02 // SECURE CHANNEL: ALICE &rarr; BOB, EVE LISTENING</h2>
+<div class="row"><textarea id="msg" rows="2">Attack at dawn</textarea></div>
+<div class="row">
+<button id="send">ENCRYPT &amp; SEND</button>
+<button id="mic" class="sec">&#127908; SPEAK MESSAGE</button>
+<button id="say" class="sec">&#128266; READ BOB'S RESULT</button>
+<button id="crack" class="dng">EVE: TRY TO CRACK</button>
+</div>
+<div class="grid">
+<div class="box"><h3 style="color:var(--ac)">ALICE (public key)</h3><div class="wrap"><table id="al"></table></div></div>
+<div class="box" id="wirebox"><h3 style="color:var(--wr)">THE WIRE (what Eve sees)</h3><div class="out" id="wire"></div><hr style="border-color:var(--ln)"><div class="out sm" id="eve"></div></div>
+<div class="box"><h3 style="color:var(--bl)">BOB (private key)</h3><div class="out" id="bob" style="font-size:18px"></div></div>
+</div>
+<p class="sm">Letters become 2-digit numbers (A=00 ... Z=25), grouped into k-letter blocks, padded with X. Each block M is sent as M<sup>e</sup> mod n.</p>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms)),B=BigInt;
+let speed=400,keys={},wireText="";
+const mod_exp=(b,n,m)=>{let x=1n%m,pw=b%m;while(n>0n){if(n&1n)x=x*pw%m;pw=pw*pw%m;n>>=1n}return x};
+const gcd=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
+function extended_gcd(a,b){const q=[],rows=[];let r0=a,r1=b;while(r1){const k=r0/r1;q.push(k);rows.push([r0,r1,k,r0%r1]);[r0,r1]=[r1,r0%r1]}let x=1n,y=0n;const back=[];for(let i=q.length-1;i>=0;i--){[x,y]=[y,x-q[i]*y];back.push([q[i],x,y])}return{g:r0,s:x,t:y,rows,back}}
+function mod_inverse(a,m){const r=extended_gcd(a,m);if(m==0n||r.g!=1n)throw Error("no inverse");return((r.s%m)+m)%m}
+const small_factor=n=>{for(let d=2n;d*d<=n;d++)if(n%d==0n)return d;return n};
+function block_size(n){let z=25n;if(z>=n)throw Error("n too small");let k=1;while(k<9){const nx=z*100n+25n;if(nx>=n)break;z=nx;k++}return k}
+const pad=(c,n)=>c.toString().padStart(n.toString().length,"0");
+function blocks_of(text,k){let c=text.replace(/[^a-z]/gi,"").toUpperCase();while(c.length%k)c+="X";const r=[];for(let i=0;i<c.length;i+=k){let M=0n;for(let j=0;j<k;j++)M=M*100n+B(c.charCodeAt(i+j)-65);r.push({s:c.slice(i,i+k),M})}return r}
+function decrypt_text(s,n,d){const k=block_size(n);let out="";for(const w of s.match(/\d+/g)||[]){if(B(w)>=n)throw Error("C >= n");let M=mod_exp(B(w),d,n),l="";for(let j=0;j<k;j++){const v=M%100n;M/=100n;if(v>25n)throw Error("wrong key");l=String.fromCharCode(65+Number(v))+l}out+=l}return out}
+
+const log=$("#log");
+async function say(h,c=""){const d=document.createElement("div");d.className="ln "+c;d.innerHTML=h;log.appendChild(d);log.scrollTop=log.scrollHeight;if(speed)await sleep(speed)}
+
+async function forge(){
+log.innerHTML="";$("#tbl").innerHTML="";$("#keys").textContent="";
+let p,q,e;
+try{p=B($("#p").value);q=B($("#q").value);e=B($("#e").value)}catch{return say("enter whole numbers","bad")}
+if(p>10n**13n||q>10n**13n)return say("keep p and q under 10^13 so trial division finishes","bad");
+for(const[nm,v]of[["p",p],["q",q]]){const f=small_factor(v);if(v<2n||f!=v)return say(`is_prime(${nm} = ${v}) -> FALSE (divisible by ${f})`,"bad");await say(`is_prime(${nm} = ${v}) -> true`,"ok")}
+if(p==q)return say("p and q must be different","bad");
+const n=p*q,phi=(p-1n)*(q-1n);
+await say(`n = p * q = ${n}`);await say(`phi(n) = (p-1)(q-1) = ${phi}`);
+if(e<=1n||e>=phi)return say("need 1 &lt; e &lt; phi","bad");
+await say("gcd(e, phi) by Euclid:","hd");
+let a=phi,b=e;while(b){await say(`${a} = ${a/b} x ${b} + ${a%b}`,"dm");[a,b]=[b,a%b]}
+if(a!=1n)return say(`gcd = ${a}, not 1. Pick another e.`,"bad");
+await say("gcd = 1, e is valid","ok");
+const r=extended_gcd(e,phi),t=$("#tbl");
+await say("extended_gcd, forward pass (save every quotient):","hd");
+t.innerHTML="<tr><th>r0</th><th>r1</th><th>q</th><th>r</th></tr>";
+for(const w of r.rows){t.insertAdjacentHTML("beforeend",`<tr>${w.map(x=>`<td>${x}</td>`).join("")}</tr>`);if(speed)await sleep(speed/2)}
+await say("back-substitution: (x, y) becomes (y, x - q*y), starting at (1, 0):","hd");
+t.insertAdjacentHTML("beforeend","<tr><th>q</th><th>x</th><th>y</th><th></th></tr>");
+for(const w of r.back){t.insertAdjacentHTML("beforeend",`<tr>${w.map(x=>`<td>${x}</td>`).join("")}<td></td></tr>`);if(speed)await sleep(speed/2)}
+await say(`s = ${r.s}, t = ${r.t}  so  ${r.g} = s*e + t*phi`,"ok");
+const d=((r.s%phi)+phi)%phi;
+await say(`d = s mod phi = ${d}`,"ok");
+await say(`check: e*d mod phi = ${e*d%phi}`,"ok");
+keys={p,q,e,n,d,phi};
+let k="?";try{k=block_size(n)}catch{}
+$("#keys").textContent=`PUBLIC (n=${n}, e=${e})   PRIVATE d=${d}   block size ${k} letters`;
+await say("KEYS READY","key");
+}
+
+async function send(){
+if(!keys.n)return;const{n,e,d}=keys;let bl;
+try{bl=blocks_of($("#msg").value,block_size(n))}catch(x){return alert(x.message)}
+if(!bl.length)return;
+const cs=bl.map(b=>mod_exp(b.M,e,n));
+$("#al").innerHTML="<tr><th>block</th><th>M</th><th>M^e mod n</th></tr>"+bl.map((b,i)=>`<tr><td>${b.s}</td><td>${b.M}</td><td>${pad(cs[i],n)}</td></tr>`).join("");
+wireText=cs.map(c=>pad(c,n)).join(" ");
+$("#wire").textContent=wireText;$("#eve").textContent="";$("#bob").textContent="";
+const w=$("#wirebox");w.classList.remove("pulse");void w.offsetWidth;w.classList.add("pulse");
+await sleep(600);
+scramble($("#bob"),decrypt_text(wireText,n,d));
+}
+
+async function crack(){
+if(!wireText)return;const{n,e}=keys,out=$("#eve"),lim0=Math.sqrt(Number(n));
+if(n>B(Number.MAX_SAFE_INTEGER)){out.textContent=`Eve needs about ${lim0.toExponential(2)} trial divisions for a ${n.toString().length}-digit n. She gives up. RSA wins.`;return}
+const N=Number(n),lim=Math.floor(lim0),t0=performance.now();let i=2;
+while(i<=lim&&N%i){const stop=Math.min(i+2e5,lim+1);for(;i<stop&&N%i;i++);out.textContent=`Eve trial-divides... ${i.toLocaleString()} / ${lim.toLocaleString()}`;await sleep(0);if(i>4e7){out.textContent+="\nEve gave up. RSA wins.";return}}
+if(N%i){out.textContent="Eve found no factor.";return}
+const p=B(i),q=n/p,dE=mod_inverse(e,(p-1n)*(q-1n)),ms=Math.round(performance.now()-t0);
+out.textContent=`Eve factored n = ${p} x ${q} in ${ms} ms and derived d = ${dE}.\nIntercepted message: ${decrypt_text(wireText,n,dE)}\nUse the huge preset to see why real keys use enormous primes.`;
+}
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$("#mic").onclick=()=>{if(!SR)return alert("Voice input needs Chrome or Edge");const r=new SR();r.lang="en-US";$("#mic").classList.add("rec");r.onresult=ev=>{$("#msg").value=ev.results[0][0].transcript;send()};r.onend=()=>$("#mic").classList.remove("rec");r.start()};
+$("#say").onclick=()=>{const t=$("#bob").textContent.toLowerCase();if(t){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}};
+$("#go").onclick=()=>{speed=+$("#sp").value;forge()};
+$("#sp").onchange=()=>speed=+$("#sp").value;
+$("#send").onclick=send;$("#crack").onclick=crack;
+document.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>{[$("#p").value,$("#q").value,$("#e").value]=b.dataset.pr.split(",");speed=+$("#sp").value;forge().then(send)});
+speed=0;forge().then(()=>{speed=+$("#sp").value;send()});
+async function scramble(el,t){for(let s=0;s<=t.length;s++){for(let f=0;f<3;f++){el.textContent=t.slice(0,s)+Array.from({length:t.length-s},()=>String.fromCharCode(65+Math.random()*26|0)).join("");await sleep(25)}}el.textContent=t}
+(()=>{if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const c=$("#rain"),x=c.getContext("2d");let w,h,ys;const rs=()=>{w=c.width=innerWidth;h=c.height=innerHeight;ys=Array.from({length:Math.ceil(w/18)},()=>Math.random()*h/18)};rs();addEventListener("resize",rs);setInterval(()=>{x.globalCompositeOperation="destination-out";x.fillStyle="rgba(0,0,0,.12)";x.fillRect(0,0,w,h);x.globalCompositeOperation="source-over";x.fillStyle="#5cffc8";x.font="14px monospace";ys.forEach((y,i)=>{x.fillText(Math.floor(Math.random()*10),i*18,y*18);ys[i]=y*18>h&&Math.random()>.975?0:y+1})},70)})();
+const st={i:0},fc=(w,f)=>document.querySelector(`#${w} .f`).textContent=f,bub=(w,t)=>{document.querySelectorAll(".bub").forEach(b=>b.classList.remove("on"));if(w){const b=$(`#${w} .bub`);b.textContent=t;b.classList.add("on")}};
+function burst(){for(let i=0;i<14;i++){const s=document.createElement("span");s.textContent=["🎉","✨","💚","🔓"][i%4];s.className="cf";s.style.cssText=`left:${68+Math.random()*25}%;--dx:${(Math.random()-.5)*160}px;animation-delay:${Math.random()*.3}s`;$("#stage").appendChild(s);setTimeout(()=>s.remove(),2200)}}
+function chapter(i){
+st.i=Math.max(0,Math.min(6,i));
+if(!keys.n){$("#nar").textContent="Forge keys first (section 01).";return}
+const{n,e,d}=keys,msg=$("#msg").value,sh=s=>s.length>34?s.slice(0,34)+"...":s;
+let nar="";
+try{
+const bl=blocks_of(msg,block_size(n)),ct=bl.map(b=>pad(mod_exp(b.M,e,n),n)).join(" ");
+$("#env").style.left=[16,16,16,16,44,78,44][st.i]+"%";
+$("#env").textContent=st.i<3?"✉️":st.i==5?"🔓":"🔒";
+fc("A","👩‍💻");fc("E","🕵️");fc("Bo","👨‍💻");bub("");
+if(st.i==0){bub("A","I have a secret for Bob!");nar="ACT 1: Alice has a secret for Bob, but Eve the spy is tapping the wire."}
+if(st.i==1){bub("Bo",`Public lock: n=${n}, e=${e}. Private d stays in my pocket!`);nar="ACT 2: Bob forged keys from two primes. He shouts the lock (n, e) to the world and hides d."}
+if(st.i==2){bub("A",`“${sh(msg)}” = ${sh(bl.map(b=>b.M).join(" "))}`);nar="ACT 3: Alice turns letters into numbers (A=00 ... Z=25) and groups them into blocks."}
+if(st.i==3){bub("A",`Locking with M^e mod n: ${sh(ct)}`);nar="ACT 4: Every block M is locked as M^e mod n. Only d can undo it."}
+if(st.i==4){bub("E",`Gibberish: ${sh(ct)}`);fc("E","🤔");nar="ACT 5: The envelope passes Eve. She sees n, e and the numbers, but cannot read a thing."}
+if(st.i==5){bub("Bo",`Unlocked: ${decrypt_text(ct,n,d)}`);fc("Bo","🥳");fc("A","😊");burst();nar="ACT 6: Bob computes C^d mod n for each block and reads the secret."}
+if(st.i==6){nar="ACT 7: Eve's only way in is to factor n and rebuild d. Can she?";const N=Number(n),lim=Math.sqrt(N);let t;
+if(n>BigInt(Number.MAX_SAFE_INTEGER)||lim>3e7){t=`Factoring needs about ${lim.toExponential(1)} steps. I quit!`;fc("E","😭")}
+else{const t0=performance.now();let x=2;while(x<=lim&&N%x)x++;if(N%x){t="No factor found.";fc("E","😭")}else{t=`Cracked! ${x} x ${N/x} in ${Math.round(performance.now()-t0)} ms. Use bigger primes, Bob!`;fc("E","😈")}}
+bub("E",t)}
+}catch(x){nar="Story error: "+x.message}
+$("#nar").textContent=nar;
+document.querySelectorAll("#dots i").forEach((q,j)=>q.classList.toggle("on",j<=st.i))}
+$("#dots").innerHTML="<i></i>".repeat(7);
+document.querySelectorAll("#dots i").forEach((q,j)=>q.onclick=()=>chapter(j));
+$("#nx").onclick=()=>chapter(st.i+1);$("#bk").onclick=()=>chapter(st.i-1);
+$("#A").onclick=()=>bub("A","Edit my message in the secure channel, then replay!");
+$("#Bo").onclick=()=>bub("Bo","Shh! d is secret.");
+$("#E").onclick=()=>chapter(6);
+let ap=0;$("#ap").onclick=async()=>{if(ap){ap=0;$("#ap").textContent="AUTO PLAY";return}ap=1;$("#ap").textContent="STOP";for(let j=0;j<7&&ap;j++){chapter(j);await sleep(3800)}ap=0;$("#ap").textContent="AUTO PLAY"};
+setTimeout(()=>chapter(0),400);
+</script></body></html>
